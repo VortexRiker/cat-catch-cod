@@ -1,6 +1,6 @@
 function createCell()
 {
-    let value = 0;
+    let value = '*';
 
     const getValue = () => value;
     const setValue = (newValue) => value = newValue;
@@ -24,9 +24,9 @@ function createGameBoard()
         }
     }
     const getBoard = () => board;
-    const getCell = (row, column) => board[row][column].getValue();
-    const setCell = (row, column, value) => board[row][column].setValue(value);
-    const printBoard = () =>
+    const getCell = (x, y) => board[x][y].getValue();
+    const setCell = (x, y, value) => board[x][y].setValue(value);
+    const display = () =>
     {
         for (let i = 0; i < 3; ++i)
         {
@@ -41,9 +41,90 @@ function createGameBoard()
 
     initialize();
 
-    return { getBoard, getCell, setCell, printBoard };
+    return { getBoard, getCell, setCell, display };
 }
 
-const board = createGameBoard();
-board.setCell(1, 1, 1);
-board.printBoard();
+function createPlayer(name, symbol)
+{
+    const getName = () => name;
+    const getSymbol = () => symbol;
+
+    return { getName, getSymbol };
+}
+
+function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
+{
+    let round = 0;
+    let winner = undefined;
+    const board = createGameBoard();
+    const firstPlayer = createPlayer(firstPlayerName, 'X');
+    const secondPlayer = createPlayer(secondPlayerName, 'O');
+ 
+    const getAvailableCellCoordinates = () =>
+    {
+        let position = getCellCoordinates();
+
+        while (!isCellAvailable(position.x, position.y))
+        {
+            alert("Coordinates that you've entered are unavailable. Please try again!")
+            position = getCellCoordinates();
+        }
+
+        return position;
+    }
+    const getCellCoordinates = () =>
+    {
+        const x = getCellCoordinate('X');
+        const y = getCellCoordinate('Y');
+
+        return { x, y };
+    }
+    const getCellCoordinate = (name) =>
+    {
+        let coordinate = +prompt(`Please enter the ${name} coordinate: `);
+
+        while(!isValidCoordinate(coordinate))
+        {
+            alert(`Value: ${coordinate} is not a valid board coordinate. Please try again!`);
+            coordinate = +prompt(`Please enter the ${name} coordinate: `);
+        }
+
+        return coordinate - 1;
+    }
+    const isValidCoordinate = (coordinate) =>
+    {
+        return Number.isInteger(coordinate) && coordinate >= 1 && coordinate <= 3;
+    }
+    const isCellAvailable = (x, y) => 
+    {
+        return isValidIndex(x) && isValidIndex(y) && board.getCell(x, y) === '*';
+    }
+
+    const makeMove = (player) =>
+    {
+        alert(`Player "${player.getName()}" is making his move`)
+        const position = getAvailableCellCoordinates();
+
+        board.setCell(position.x, position.y, player.getSymbol());
+    }
+    
+    const playRound = () =>
+    {
+        ++round;
+        board.display();
+        makeMove(firstPlayer);
+        makeMove(secondPlayer)
+    }
+    const run = () =>
+    {
+        while (true)
+        {
+            playRound();
+        }
+    }
+    
+    return { run };
+}
+
+const game = createGame();
+game.run();
