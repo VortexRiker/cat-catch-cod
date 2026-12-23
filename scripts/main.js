@@ -97,21 +97,24 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     }
     const isCellAvailable = (x, y) => 
     {
-        return isValidIndex(x) && isValidIndex(y) && board.getCell(x, y) === '*';
+        return board.getCell(x, y) === '*';
     }
 
+    const announceMove = (player) =>
+    {
+        console.log(`****** Player "${player.getName()}" is making a move ******`);
+        alert(`Player "${player.getName()}" is making a move`)
+    }
     const makeMove = (player) =>
     {
-        alert(`Player "${player.getName()}" is making his move`)
+        announceMove(player);
         const position = getAvailableCellCoordinates();
-
         board.setCell(position.x, position.y, player.getSymbol());
+        board.display();
     }
-    
     const playRound = () =>
     {
         ++round;
-        board.display();
         makeMove(firstPlayer);
         makeMove(secondPlayer)
     }
