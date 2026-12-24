@@ -23,7 +23,6 @@ function createGameBoard()
             }
         }
     }
-    const getBoard = () => board;
     const getCell = (x, y) => board[x][y].getValue();
     const setCell = (x, y, value) => board[x][y].setValue(value);
     const display = () =>
@@ -105,24 +104,154 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
         console.log(`****** Player "${player.getName()}" is making a move ******`);
         alert(`Player "${player.getName()}" is making a move`)
     }
-    const makeMove = (player) =>
+    const trySetWinner = (player) =>
     {
+        if (round < 3)
+        {
+            return;
+        }
+
+        const playerSymbol = player.getSymbol();
+
+        if (hasRowMatch(playerSymbol)    ||
+            hasColumnMatch(playerSymbol) || 
+            hasDiagonalMatch(playerSymbol))
+        {
+            winner = player.getName();
+        }
+    }
+    const hasBoardTraversalMatch = (isPresent) =>
+    {
+        for (let i = 0; i < 3; ++i)
+        {
+            let hasMatch = true;
+
+            for (let j = 0; j < 3; ++j)
+            {
+                if (isPresent(i,j))
+                {
+                    hasMatch = false;
+                    break;
+                }
+            }
+            if (hasMatch)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    const hasRowMatch = (symbol) =>
+    {
+        for (let i = 0; i < 3; ++i)
+        {
+            let hasMatch = true;
+
+            for (let j = 0; j < 3; ++j)
+            {
+                if (board.getCell(i, j) != symbol)
+                {
+                    hasMatch = false;
+                    break;
+                }
+            }
+            if (hasMatch)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    const hasColumnMatch = (symbol) =>
+    {
+        for (let j = 0; j < 3; ++j)
+        {
+            let hasMatch = true;
+
+            for (let i = 0; i < 3; ++i)
+            {
+                if (board.getCell(i, j) != symbol)
+                {
+                    hasMatch = false;
+                    break;
+                }
+            }
+            if (hasMatch)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+    }
+    const hasDiagonalMatch = (symbol) =>
+    {
+        if (hasMainDiagonalMatch(symbol) || hasSecondaryDiagonalMatch(symbol))
+        {
+            return true;
+        }
+        return false;
+    }
+    const hasMainDiagonalMatch = (symbol) =>
+    {
+        let hasMatch = true;
+
+        for (let i = 0; i < 3; ++i)
+        {
+            if (board.getCell(i, i) != symbol)
+            {
+                hasMatch = false;
+                break;
+            }
+        }
+
+        return hasMatch;
+    }
+    const hasSecondaryDiagonalMatch = (symbol) =>
+    {
+        let hasMatch = true;
+        for (let i = 0; i < 3; ++i)
+        {
+            if (board.getCell(i, 2 - i) != symbol)
+            {
+                hasMatch = false;
+                break;
+            }
+        }
+
+        return hasMatch;
+    }
+    const tryMakeMove = (player) =>
+    {
+        if (winner != undefined)
+        {
+            return;
+        }
+
         announceMove(player);
         const position = getAvailableCellCoordinates();
         board.setCell(position.x, position.y, player.getSymbol());
         board.display();
+        trySetWinner(player);
     }
     const playRound = () =>
     {
         ++round;
-        makeMove(firstPlayer);
-        makeMove(secondPlayer)
+        tryMakeMove(firstPlayer);
+        tryMakeMove(secondPlayer)
+    }
+    const playGame = () =>
+    {
+        while (winner == undefined)
+        {
+            playRound();
+        }
     }
     const run = () =>
     {
         while (true)
         {
-            playRound();
+            playGame();
         }
     }
     
