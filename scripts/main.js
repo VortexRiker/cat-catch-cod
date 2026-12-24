@@ -4,14 +4,14 @@ function createCell()
 
     const getValue = () => value;
     const setValue = (newValue) => value = newValue;
+    const resetValue = () => value = '*';
 
-    return { getValue, setValue };
+    return { getValue, setValue, resetValue };
 }
 
 function createGameBoard()
 {
     const board = [];
-
     const initialize = () =>
     {
         for (let i = 0; i < 3; ++i)
@@ -25,6 +25,7 @@ function createGameBoard()
     }
     const getCell = (x, y) => board[x][y].getValue();
     const setCell = (x, y, value) => board[x][y].setValue(value);
+    const resetCell = (x, y) => board[x][y].resetValue();
     const display = () =>
     {
         for (let i = 0; i < 3; ++i)
@@ -37,10 +38,20 @@ function createGameBoard()
             console.log(row);
         }
     }
+    const reset = () =>
+    {
+        for (let i = 0; i < 3; ++i)
+        {
+            for (let j = 0; j < 3; ++j)
+            {
+                resetCell(i, j);
+            }
+        }
+    }
 
     initialize();
 
-    return { getBoard, getCell, setCell, display };
+    return { getCell, setCell, display, reset };
 }
 
 function createPlayer(name, symbol)
@@ -88,11 +99,11 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
             coordinate = +prompt(`Please enter the ${name} coordinate: `);
         }
 
-        return coordinate - 1;
+        return coordinate;
     }
     const isValidCoordinate = (coordinate) =>
     {
-        return Number.isInteger(coordinate) && coordinate >= 1 && coordinate <= 3;
+        return Number.isInteger(coordinate) && coordinate >= 0 && coordinate <= 2;
     }
     const isCellAvailable = (x, y) => 
     {
@@ -120,7 +131,7 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
             winner = player.getName();
         }
     }
-    const hasBoardTraversalMatch = (isPresent) =>
+    const hasGenericTraversalMatch = (failureCondition) =>
     {
         for (let i = 0; i < 3; ++i)
         {
@@ -128,7 +139,7 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
 
             for (let j = 0; j < 3; ++j)
             {
-                if (isPresent(i,j))
+                if (failureCondition(i,j))
                 {
                     hasMatch = false;
                     break;
@@ -143,46 +154,19 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     }
     const hasRowMatch = (symbol) =>
     {
-        for (let i = 0; i < 3; ++i)
+        if (hasGenericTraversalMatch((i, j) => board.getCell(i, j) != symbol))
         {
-            let hasMatch = true;
-
-            for (let j = 0; j < 3; ++j)
-            {
-                if (board.getCell(i, j) != symbol)
-                {
-                    hasMatch = false;
-                    break;
-                }
-            }
-            if (hasMatch)
-            {
-                return true;
-            }
+            return true;
         }
         return false;
     }
     const hasColumnMatch = (symbol) =>
     {
-        for (let j = 0; j < 3; ++j)
+        if (hasGenericTraversalMatch((i, j) => board.getCell(j, i) != symbol))
         {
-            let hasMatch = true;
-
-            for (let i = 0; i < 3; ++i)
-            {
-                if (board.getCell(i, j) != symbol)
-                {
-                    hasMatch = false;
-                    break;
-                }
-            }
-            if (hasMatch)
-            {
-                return true;
-            }
+            return true;
         }
         return false;
-    }
     }
     const hasDiagonalMatch = (symbol) =>
     {
@@ -192,13 +176,13 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
         }
         return false;
     }
-    const hasMainDiagonalMatch = (symbol) =>
+    const hasGenericDiagonalMatch = (failureCondition) =>
     {
         let hasMatch = true;
 
         for (let i = 0; i < 3; ++i)
         {
-            if (board.getCell(i, i) != symbol)
+            if (failureCondition(i))
             {
                 hasMatch = false;
                 break;
@@ -207,19 +191,21 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
 
         return hasMatch;
     }
+    const hasMainDiagonalMatch = (symbol) =>
+    {
+        if (hasGenericDiagonalMatch((i) => board.getCell(i, i) != symbol))
+        {
+            return true;
+        }
+        return false;
+    }
     const hasSecondaryDiagonalMatch = (symbol) =>
     {
-        let hasMatch = true;
-        for (let i = 0; i < 3; ++i)
+        if (hasGenericDiagonalMatch((i) => board.getCell(i, 2 - i) != symbol))
         {
-            if (board.getCell(i, 2 - i) != symbol)
-            {
-                hasMatch = false;
-                break;
-            }
+            return true;
         }
-
-        return hasMatch;
+        return false;
     }
     const tryMakeMove = (player) =>
     {
@@ -242,16 +228,67 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     }
     const playGame = () =>
     {
+        board.display();
         while (winner == undefined)
         {
             playRound();
         }
+    }
+    const announceWinner = () =>
+    {
+        const winningMessage = `Congratulations! Player: "${winner} has won the game in ${round} rounds."`;
+        alert(winningMessage);
+        console.log(winningMessage);
+    }
+    const isRestartRequired = () =>
+    {
+        const answer = getRestartAnswer();
+        if (answer === "y")
+        {
+            return true;
+        }
+        return false;
+    }
+    const getRestartAnswer = () =>
+    {
+        const answer = getUncheckedRestartAnswer();
+        while(true)
+        {
+            if (isAnswerFormatCorrect(answer))
+            {
+                break;
+            }
+            else
+            {
+                alert("Please enter your answer in correct format: y/n");
+            }
+            answer = getUncheckedRestartAnswer();
+        }
+
+        return answer;
+    } 
+    const getUncheckedRestartAnswer = () => prompt("Do you want to play again? (y/n):").toLowerCase();
+    const isAnswerFormatCorrect = (answer) => answer === "y" || answer === "n";
+    const resetGame = () =>
+    {
+        winner = undefined;
+        round = 0;
+        board.reset();
     }
     const run = () =>
     {
         while (true)
         {
             playGame();
+            announceWinner();
+            if (isRestartRequired())
+            {
+                resetGame();
+            }
+            else
+            {
+                break;
+            }
         }
     }
     
