@@ -64,8 +64,11 @@ function createPlayer(name, symbol)
 
 function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
 {
+    const NO_WINNER = 0;
+
     let round = 0;
-    let winner = undefined;
+    let winner = null;
+
     const board = createGameBoard();
     const firstPlayer = createPlayer(firstPlayerName, 'X');
     const secondPlayer = createPlayer(secondPlayerName, 'O');
@@ -131,6 +134,11 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
         {
             winner = player.getName();
         }
+        else if (round >= 5)
+        {
+            winner = NO_WINNER;
+        }
+
     }
     const hasGenericTraversalMatch = (failureCondition) =>
     {
@@ -210,7 +218,7 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     }
     const tryMakeMove = (player) =>
     {
-        if (winner != undefined)
+        if (winner != null)
         {
             return;
         }
@@ -230,14 +238,21 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     const playGame = () =>
     {
         board.display();
-        while (winner == undefined)
+        while (winner === null)
         {
             playRound();
         }
     }
-    const announceWinner = () =>
+    const announceResults = () =>
     {
-        console.log(`Congratulations! Player: "${winner}" has won the game in ${round} rounds.`);
+        if (winner === NO_WINNER)
+        {
+            console.log("It is a draw! Better luck next time!");
+        }
+        else
+        {
+            console.log(`Congratulations! Player: "${winner}" has won the game in ${round} rounds.`);
+        }
     }
     const isRestartRequired = () =>
     {
@@ -270,7 +285,7 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     const isAnswerFormatCorrect = (answer) => answer === "y" || answer === "n";
     const resetGame = () =>
     {
-        winner = undefined;
+        winner = null;
         round = 0;
         board.reset();
     }
@@ -279,7 +294,7 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
         while (true)
         {
             playGame();
-            announceWinner();
+            announceResults();
             if (isRestartRequired())
             {
                 resetGame();
