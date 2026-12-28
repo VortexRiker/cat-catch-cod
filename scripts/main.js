@@ -237,7 +237,7 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     }
     const announceWinner = () =>
     {
-        console.log(`Congratulations! Player: "${winner} has won the game in ${round} rounds."`);
+        console.log(`Congratulations! Player: "${winner}" has won the game in ${round} rounds.`);
     }
     const isRestartRequired = () =>
     {
