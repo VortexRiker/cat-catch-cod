@@ -70,33 +70,33 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     const firstPlayer = createPlayer(firstPlayerName, 'X');
     const secondPlayer = createPlayer(secondPlayerName, 'O');
  
-    const getAvailableCellCoordinates = () =>
+    const getAvailableCellCoordinates = (playerName) =>
     {
-        let position = getCellCoordinates();
+        let position = getCellCoordinates(playerName);
 
         while (!isCellAvailable(position.x, position.y))
         {
             console.error("Coordinates that you've entered are unavailable. Please try again!")
-            position = getCellCoordinates();
+            position = getCellCoordinates(playerName);
         }
 
         return position;
     }
-    const getCellCoordinates = () =>
+    const getCellCoordinates = (playerName) =>
     {
-        const x = getCellCoordinate('X');
-        const y = getCellCoordinate('Y');
+        const x = getCellCoordinate(playerName, 'X');
+        const y = getCellCoordinate(playerName, 'Y');
 
         return { x, y };
     }
-    const getCellCoordinate = (name) =>
+    const getCellCoordinate = (playerName, coordinateName) =>
     {
-        let coordinate = prompt(`Please enter the ${name} coordinate: `);
+        let coordinate = prompt(`Player "${playerName}" please enter the ${coordinateName} coordinate: `);
 
         while(!isValidCoordinate(coordinate))
         {
             console.error(`Value: ${coordinate} is not a valid board coordinate. Please try again!`);
-            coordinate = prompt(`Please enter the ${name} coordinate: `);
+            coordinate = prompt(`Please enter the ${coordinateName} coordinate: `);
         }
 
         return +coordinate;
@@ -216,7 +216,7 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
         }
 
         announceMove(player);
-        const position = getAvailableCellCoordinates();
+        const position = getAvailableCellCoordinates(player.getName());
         board.setCell(position.x, position.y, player.getSymbol());
         board.display();
         trySetWinner(player);
