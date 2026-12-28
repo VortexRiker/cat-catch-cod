@@ -91,19 +91,21 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     }
     const getCellCoordinate = (name) =>
     {
-        let coordinate = +prompt(`Please enter the ${name} coordinate: `);
+        let coordinate = prompt(`Please enter the ${name} coordinate: `);
 
         while(!isValidCoordinate(coordinate))
         {
             console.error(`Value: ${coordinate} is not a valid board coordinate. Please try again!`);
-            coordinate = +prompt(`Please enter the ${name} coordinate: `);
+            coordinate = prompt(`Please enter the ${name} coordinate: `);
         }
 
-        return coordinate;
+        return +coordinate;
     }
     const isValidCoordinate = (coordinate) =>
     {
-        return Number.isInteger(coordinate) && coordinate >= 0 && coordinate <= 2;
+        const validValues = ["0" , "1", "2"];
+
+        return validValues.includes(coordinate);
     }
     const isCellAvailable = (x, y) => 
     {
