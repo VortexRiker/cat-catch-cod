@@ -76,7 +76,7 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
 
         while (!isCellAvailable(position.x, position.y))
         {
-            alert("Coordinates that you've entered are unavailable. Please try again!")
+            console.error("Coordinates that you've entered are unavailable. Please try again!")
             position = getCellCoordinates();
         }
 
@@ -95,7 +95,7 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
 
         while(!isValidCoordinate(coordinate))
         {
-            alert(`Value: ${coordinate} is not a valid board coordinate. Please try again!`);
+            console.error(`Value: ${coordinate} is not a valid board coordinate. Please try again!`);
             coordinate = +prompt(`Please enter the ${name} coordinate: `);
         }
 
@@ -113,7 +113,6 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     const announceMove = (player) =>
     {
         console.log(`****** Player "${player.getName()}" is making a move ******`);
-        alert(`Player "${player.getName()}" is making a move`)
     }
     const trySetWinner = (player) =>
     {
@@ -236,9 +235,7 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     }
     const announceWinner = () =>
     {
-        const winningMessage = `Congratulations! Player: "${winner} has won the game in ${round} rounds."`;
-        alert(winningMessage);
-        console.log(winningMessage);
+        console.log(`Congratulations! Player: "${winner} has won the game in ${round} rounds."`);
     }
     const isRestartRequired = () =>
     {
@@ -260,7 +257,7 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
             }
             else
             {
-                alert("Please enter your answer in correct format: y/n");
+                console.error("Please enter your answer in correct format: y/n");
             }
             answer = getUncheckedRestartAnswer();
         }
