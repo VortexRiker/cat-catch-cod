@@ -94,12 +94,13 @@ function createGame(firstPlayerName = "Cat", secondPlayerName = "Cod")
     }
     const getCellCoordinate = (playerName, coordinateName) =>
     {
-        let coordinate = prompt(`Player "${playerName}" please enter the ${coordinateName} coordinate: `);
+        const enterCoordinateMessage = `Player "${playerName}" please enter the ${coordinateName} coordinate: `;
+        let coordinate = prompt(enterCoordinateMessage);
 
         while(!isValidCoordinate(coordinate))
         {
             console.error(`Value: ${coordinate} is not a valid board coordinate. Please try again!`);
-            coordinate = prompt(`Please enter the ${coordinateName} coordinate: `);
+            coordinate = prompt(enterCoordinateMessage);
         }
 
         return +coordinate;
